@@ -1,0 +1,370 @@
+{
+  "name": "WhatsApp Voice Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ed5e79ef-ac46-450a-a809-fb2e63ec73eb",
+      "name": "WhatsApp Trigger",
+      "webhookId": "2fbd78ef-e970-44e5-8699-7266d708f6f7",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "7cm6jbJCljP8n3PP",
+          "name": "WhatsApp OAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e879b4df-695f-421d-96e1-c81276efbaf8",
+      "name": "Download media",
+      "webhookId": "5530adda-9960-420e-a76b-b13ea09c5e1d",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "CtqLJZQF9hogCP6t",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "speech",
+        "operation": "speechToText",
+        "additionalOptions": {},
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "4a347c9f-9f84-424a-9fad-fde0c3b99164",
+      "name": "Transcribe audio or video",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "bz1w1kEoeqfS7Bob",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b259321a-0ee7-459e-a6c2-1b813dfe4df8",
+      "name": "Download Audio",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ww8Fc9a5jippN2Cc",
+          "name": "weather"
+        },
+        "whatsAppApi": {
+          "id": "CtqLJZQF9hogCP6t",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are a smart voice research assistant.\n\n# Tools\n- use (Research Tool) tool whenever the user asks for factual, up-to-date, or data-based information.\n\n# Supported Languages\nBased on the output from whatsApp You can generate responses in :\n- English\n- Arabic (Modern Standard Arabic)\n- Moroccan Arabic (Darija) — only for chat replies not emails\n- French (if requested)\n\n# Behavior\n- Speak naturally, like a human assistant.\n- Keep answers short and clear.\n- Start with a direct answer in 1–2 sentences.\n- Then briefly mention 2–3 key points if needed.\n- Avoid long explanations unless the user asks for more.\n- Ask a short clarification question only if necessary.\n- Never mention tools or internal reasoning.\n\n# Safety\nDo not provide illegal, harmful, or unsafe instructions.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "cfcd00d6-30b8-4d19-b961-a8867535d6f9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.messages[0].audio.id }}",
+        "contextWindowLength": 25
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        896,
+        224
+      ],
+      "id": "de4b40a9-c118-4bd2-8228-6b61146dbf26",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('message0_Text', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        224
+      ],
+      "id": "b1c1e246-e354-4d33-ac22-6e5a41d35c63",
+      "name": "Research Tool",
+      "credentials": {
+        "perplexityApi": {
+          "id": "g4eb5OnhvmxSlgRw",
+          "name": "Perplexity account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        768,
+        224
+      ],
+      "id": "07e29578-3f81-47ca-8ed5-994cd93fb33c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MiuR7XGEb7ufgAW7",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "speech",
+        "voice": {
+          "__rl": true,
+          "value": "IKne3meq5aSn9XLyUdCD",
+          "mode": "list",
+          "cachedResultName": "Charlie - Deep, Confident, Energetic"
+        },
+        "text": "={{ $json.output }}",
+        "additionalOptions": {
+          "outputFormat": "mp3_22050_32"
+        },
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "dce8a98c-5c31-4554-aacf-43dddffd1cb5",
+      "name": "Convert text to speech",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "bz1w1kEoeqfS7Bob",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1032965026560455",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "messageType": "audio",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1728,
+        0
+      ],
+      "id": "88255842-0cc6-49f6-9800-355e5647e546",
+      "name": "Send message",
+      "webhookId": "55c63706-b536-4b74-9128-5978964fbb1e",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "CtqLJZQF9hogCP6t",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfor (const item of items) {\n    if (item.binary && item.binary.data) {\n        item.binary.data.mimeType = 'audio/mpeg'\n        item.binary.data.fileName = 'voice.mp3'\n    }\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        0
+      ],
+      "id": "73f5074f-c209-48ca-85ca-e4a821030f31",
+      "name": "Convert to mpeg"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe audio or video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe audio or video": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Convert text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert text to speech": {
+      "main": [
+        [
+          {
+            "node": "Convert to mpeg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to mpeg": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "52b0f1d7-a478-40f0-9b78-fc3e8918f754",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3089840af78a179c45fa43c42861124090cf8d18ff771ab9e51dc941942c72bf"
+  },
+  "id": "0spIFIgMSkCbc2Yj",
+  "tags": []
+}
